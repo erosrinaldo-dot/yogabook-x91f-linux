@@ -12,7 +12,7 @@ KDE Plasma 6 on Wayland, December 2026.
 | Wi-Fi (BCM4356) | works with the nvram file, see below |
 | Random freezes | fixed by `intel_idle.max_cstate=1` |
 | Battery / charger | works (`battery-leds-halo/`) |
-| Halo keyboard | works, userspace driver (`halo-keyboard/`), Spanish layout measured |
+| Halo keyboard | works: use jekhor's [chromiumos_touch_keyboard](https://github.com/jekhor/chromiumos_touch_keyboard) (recommended) or the small Python alternative in `halo-keyboard/` |
 | Halo touchpad area | works: move, tap, two-finger scroll, left/right buttons |
 | Touchscreen, pen | work out of the box |
 | Speakers | **work** (`audio/`) |
@@ -70,6 +70,14 @@ bq27542 fuel gauge; they only needed the drivers. `lenovo-yogabook` needs the
 `pen-icon-led` from `leds-cht-wcove`, otherwise it never probes.
 
 ## 4. Halo keyboard (`halo-keyboard/`)
+
+**Recommended:** Yauhen Kharuzhy's
+[chromiumos_touch_keyboard](https://github.com/jekhor/chromiumos_touch_keyboard),
+a fork of the ChromiumOS touch keyboard driver with ready layouts for the
+YB1-X9x (pc104/pc105), touchpad and haptic feedback. It is more complete than
+the script below, which I wrote before finding it and which is kept only as a
+minimal alternative (Python, no compilation).
+
 
 On the X91F the Halo is the Goodix GDIX1001 panel. With `lenovo-yogabook` loaded it
 lights up, but it reports absolute touches only (and the desktop treats it as a
