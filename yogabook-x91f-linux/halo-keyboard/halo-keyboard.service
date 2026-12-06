@@ -1,0 +1,11 @@
+[Unit]
+Description=Lenovo Yoga Book YB1-X91F Halo keyboard (userspace)
+After=systemd-udev-settle.service
+
+[Service]
+ExecStart=/usr/local/bin/halo-keyboard
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

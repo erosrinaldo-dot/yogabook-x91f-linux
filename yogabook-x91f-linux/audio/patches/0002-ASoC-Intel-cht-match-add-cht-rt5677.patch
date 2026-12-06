@@ -1,0 +1,15 @@
+--- a/sound/soc/intel/common/soc-acpi-intel-cht-match.c
++++ b/sound/soc/intel/common/soc-acpi-intel-cht-match.c
+@@ -131,6 +131,12 @@
+ /* Cherryview-based platforms: CherryTrail and Braswell */
+ struct snd_soc_acpi_mach  snd_soc_acpi_intel_cherrytrail_machines[] = {
+ 	{
++		.id = "10EC5677",
++		.drv_name = "cht-rt5677",
++		.fw_filename = "intel/fw_sst_22a8.bin",
++		.board = "cht_rt5677",
++	},
++	{
+ 		.comp_ids = &rt5670_comp_ids,
+ 		.drv_name = "cht-bsw-rt5672",
+ 		.fw_filename = "intel/fw_sst_22a8.bin",
