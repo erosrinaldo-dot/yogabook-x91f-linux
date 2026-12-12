@@ -20,6 +20,7 @@ KDE Plasma 6 on Wayland, December 2026.
 | Headphones | **work** |
 | Headset microphone | **works** |
 | Suspend (s2idle) | does **not** resume: disabled |
+| Remote desktop (KRdp) | works with fixes for Debian 13 (`remote-desktop/`) |
 
 ## Credits
 
@@ -138,6 +139,13 @@ s2idle never resumed on the test unit. Disabled with
 `/etc/systemd/sleep.conf.d/` (`AllowSuspend=no` …) and logind
 `HandleLidSwitch=ignore`; in Plasma the lid action is set to "turn off screen".
 
+## 7. Remote desktop (`remote-desktop/`)
+
+Debian 13's KRdp 6.3.5 shows a black, white or frozen window and ignores the keyboard.
+Causes, fixes and a client script using an SSH tunnel: see
+[remote-desktop/README.md](remote-desktop/README.md).
+
 ## License
 
 GPL-2.0 (kernel code and derived modules). `halo-keyboard.py`: GPL-2.0-or-later.
+`remote-desktop/`: see its README.

@@ -1,0 +1,37 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Opens the desktop of a KRdp server in a window, through an SSH tunnel.
+# usage: krdp-remote user@host        (SSH key login must already work)
+set -u
+host=${1:?usage: krdp-remote user@host}
+conf=${KRDP_REMOTE_CONF:-.config/krdp-remote}   # on the server, relative to its home
+port=${KRDP_LOCAL_PORT:-13389}                  # this port and the next one are used
+here=$(dirname "$(readlink -f "$0")")
+umask 077
+ssh_=(ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=yes)
+
+data=$("${ssh_[@]}" "$host" ". ~/$conf/credentials && echo \"\$RDP_U\" && echo \"\$RDP_P\" &&
+  openssl x509 -in ~/$conf/cert.pem -noout -fingerprint -sha256 | cut -d= -f2") ||
+  { echo "Cannot reach $host or read its KRdp credentials." >&2; exit 1; }
+{ read -r user; read -r pass; read -r fingerprint; } <<<"$data"
+
+tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/krdp-remote-XXXXXX")
+relay=
+cleanup() {
+  [ -n "$relay" ] && kill "$relay" 2>/dev/null
+  "${ssh_[@]}" -S "$tmp/ssh" -O exit "$host" 2>/dev/null
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+"${ssh_[@]}" -f -N -M -S "$tmp/ssh" -o ExitOnForwardFailure=yes \
+  -L "127.0.0.1:$port:127.0.0.1:3389" "$host" || exit 1
+python3 -I "$here/rdp-delay.py" $((port + 1)) "$port" 2.5 &
+relay=$!
+sleep 0.5
+
+# Arguments go through a private file, so the password is not in the process list.
+printf '%s\n' "/v:127.0.0.1:$((port + 1))" "/u:$user" "/p:$pass" \
+  "/cert:fingerprint:sha256:$fingerprint" "/t:$host" /gfx:AVC420 \
+  /w:1920 /h:1200 /smart-sizing:1440x900 +clipboard /audio-mode:2 > "$tmp/args"
+xfreerdp "/args-from:file:$tmp/args"
